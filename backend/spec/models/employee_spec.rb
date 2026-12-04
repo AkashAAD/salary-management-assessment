@@ -3,52 +3,43 @@ require "rails_helper"
 RSpec.describe Employee, type: :model do
   subject(:employee) { employees(:asha) }
 
-  it "is valid and associated with a country and job" do
-    expect(employee).to be_valid
-    expect(employee.country).to eq(countries(:india))
-    expect(employee.job).to eq(jobs(:engineer))
-  end
+  describe "validations" do
+    it "requires all attributes" do
+      blank = described_class.new(status: nil)
 
-  it "requires all attributes" do
-    blank = described_class.new(status: nil)
+      expect(blank).not_to be_valid
+      expect(blank.errors.attribute_names).to include(
+        :full_name, :email, :country, :job, :salary_amount, :currency_code, :pay_frequency, :status
+      )
+    end
 
-    expect(blank).not_to be_valid
-    expect(blank.errors.attribute_names).to include(
-      :full_name, :email, :country, :job, :salary_amount, :currency_code, :pay_frequency, :status
-    )
-  end
+    it "requires a unique email regardless of case" do
+      duplicate = employee.dup
+      duplicate.email = " ASHA@example.com "
 
-  it "has a unique email regardless of case" do
-    duplicate = employee.dup
-    duplicate.email = " ASHA@example.com "
+      expect(duplicate).not_to be_valid
+      expect(duplicate.errors).to be_of_kind(:email, :taken)
+    end
 
-    expect(duplicate).not_to be_valid
-    expect(duplicate.errors).to be_of_kind(:email, :taken)
-  end
+    it "rejects a malformed email and currency code" do
+      employee.assign_attributes(email: "not-an-email", currency_code: "RUPEE")
 
-  it "rejects a non-positive salary and unknown enum values" do
-    employee.assign_attributes(salary_amount: 0, pay_frequency: "hourly", status: "unknown")
+      expect(employee).not_to be_valid
+      expect(employee.errors.attribute_names).to contain_exactly(:email, :currency_code)
+    end
 
-    expect(employee).not_to be_valid
-    expect(employee.errors.attribute_names).to contain_exactly(:pay_frequency, :salary_amount, :status)
-  end
+    it "rejects a non-positive salary and unknown enum values" do
+      employee.assign_attributes(salary_amount: 0, pay_frequency: "hourly", status: "unknown")
 
-  it "prevents destroying a country or job that has employees" do
-    expect(countries(:india).destroy).to be(false)
-    expect(jobs(:engineer).destroy).to be(false)
+      expect(employee).not_to be_valid
+      expect(employee.errors.attribute_names).to contain_exactly(:salary_amount, :pay_frequency, :status)
+    end
   end
 
   it "normalizes email and currency code" do
     employee.assign_attributes(email: "  New@Example.COM ", currency_code: " usd ")
 
     expect(employee).to have_attributes(email: "new@example.com", currency_code: "USD")
-  end
-
-  it "rejects a malformed email and currency code" do
-    employee.assign_attributes(email: "not-an-email", currency_code: "RUPEE")
-
-    expect(employee).not_to be_valid
-    expect(employee.errors.attribute_names).to contain_exactly(:email, :currency_code)
   end
 
   it "defaults to active" do

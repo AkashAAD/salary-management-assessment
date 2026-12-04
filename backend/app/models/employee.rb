@@ -11,9 +11,7 @@ class Employee < ApplicationRecord
     "END"
   ].join(" ").freeze
 
-  enum :pay_frequency,
-       { weekly: "weekly", biweekly: "biweekly", monthly: "monthly", annual: "annual" },
-       validate: true
+  enum :pay_frequency, PERIODS_PER_YEAR.keys.index_by(&:itself), validate: true
   enum :status,
        { active: "active", on_leave: "on_leave", terminated: "terminated" },
        validate: true

@@ -1,61 +1,23 @@
 require "rails_helper"
 
+# HTTP contract only; the calculations are covered in spec/queries/salary_insights_spec.rb.
 RSpec.describe "Insights API", type: :request do
   let(:india) { countries(:india) }
-  let(:designer) { Job.create!(title: "Product Designer", department: "Design", level: "Mid") }
+  let(:data) { response.parsed_body["data"] }
 
-  # With the fixture (150,000 monthly = 1,800,000 a year), current INR annual
-  # salaries are 1,200,000, 1,800,000 and 2,600,000.
-  before do
-    hire("one@example.com", 1_200_000, "annual")
-    hire("two@example.com", 100_000, "biweekly", job: designer, status: "on_leave")
-    hire("gone@example.com", 9_000_000, "annual", status: "terminated")
-  end
-
-  def hire(email, amount, frequency, job: jobs(:engineer), status: "active")
-    Employee.create!(full_name: email, email: email, country: india, job: job, status: status,
-                     salary_amount: amount, currency_code: "INR", pay_frequency: frequency)
-  end
-
-  def data
-    response.parsed_body["data"]
-  end
-
-  it "summarizes annual salaries in a country, excluding terminated employees" do
-    get "/api/v1/insights/countries/#{india.id}/salaries"
-
-    expect(data["salaries"]).to eq([ {
-      "currency_code" => "INR", "headcount" => 3, "min" => 1_200_000.0, "max" => 2_600_000.0,
-      "average" => 1_866_666.67, "median" => 1_800_000.0, "total" => 5_600_000.0
-    } ])
-  end
-
-  it "averages a job title within a country" do
+  it "returns salary figures for a country and job title" do
     get "/api/v1/insights/countries/#{india.id}/salaries", params: { job_title: "Software Engineer" }
 
-    expect(data["salaries"].first).to include("headcount" => 2, "average" => 1_500_000.0, "median" => 1_500_000.0)
+    expect(response).to have_http_status(:ok)
+    expect(data).to include("job_title" => "Software Engineer", "country" => include("name" => "India"))
+    expect(data["salaries"]).to contain_exactly(include("currency_code" => "INR", "average" => 1_800_000.0))
   end
 
-  it "keeps currencies separate" do
-    Employee.find_by!(email: "one@example.com").update!(currency_code: "USD")
+  it "breaks a country down by job title by default" do
+    get "/api/v1/insights/countries/#{india.id}/breakdown"
 
-    get "/api/v1/insights/countries/#{india.id}/salaries"
-
-    expect(data["salaries"].pluck("currency_code", "headcount")).to eq([ [ "INR", 2 ], [ "USD", 1 ] ])
-  end
-
-  it "returns no figures for an unknown job title" do
-    get "/api/v1/insights/countries/#{india.id}/salaries", params: { job_title: "Astronaut" }
-
-    expect(data["salaries"]).to eq([])
-  end
-
-  it "breaks a country down by department" do
-    get "/api/v1/insights/countries/#{india.id}/breakdown", params: { group_by: "department" }
-
-    expect(data["groups"].pluck("name", "headcount", "average")).to eq(
-      [ [ "Design", 1, 2_600_000.0 ], [ "Engineering", 2, 1_500_000.0 ] ]
-    )
+    expect(data["group_by"]).to eq("job_title")
+    expect(data["groups"].pluck("name")).to eq([ "Software Engineer" ])
   end
 
   it "rejects an unknown grouping" do
@@ -67,8 +29,7 @@ RSpec.describe "Insights API", type: :request do
   it "returns an overview across countries" do
     get "/api/v1/insights/overview"
 
-    expect(data["headcount_by_status"]).to eq("active" => 2, "on_leave" => 1, "terminated" => 1)
-    expect(data["countries"].first).to include("name" => "India", "headcount" => 3)
+    expect(data["countries"]).to contain_exactly(include("name" => "India", "headcount" => 1))
   end
 
   it "returns 404 for an unknown country" do

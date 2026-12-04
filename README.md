@@ -37,3 +37,5 @@ See [docs/API.md](docs/API.md).
 Run the backend tests with `cd backend && bundle exec rspec`. SimpleCov writes a
 coverage report to `backend/coverage/index.html`. To fail the run below 100%
 coverage, use `ENFORCE_COVERAGE=1 bundle exec rspec`.
+
+Run the style check with `cd backend && bundle exec rubocop`. `bin/ci` runs both.

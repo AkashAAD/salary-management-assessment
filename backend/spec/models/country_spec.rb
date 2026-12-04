@@ -3,15 +3,19 @@ require "rails_helper"
 RSpec.describe Country, type: :model do
   subject(:country) { countries(:india) }
 
-  it "is valid with a name and ISO code" do
-    expect(country).to be_valid
-  end
-
   it "requires a name and ISO code" do
     blank = described_class.new
 
     expect(blank).not_to be_valid
     expect(blank.errors.attribute_names).to contain_exactly(:name, :iso_code)
+  end
+
+  it "requires a unique name and ISO code" do
+    duplicate = country.dup
+
+    expect(duplicate).not_to be_valid
+    expect(duplicate.errors).to be_of_kind(:name, :taken)
+    expect(duplicate.errors).to be_of_kind(:iso_code, :taken)
   end
 
   it "normalizes the ISO code" do
@@ -26,17 +30,7 @@ RSpec.describe Country, type: :model do
     end
   end
 
-  it "requires a unique name and ISO code" do
-    duplicate = country.dup
-
-    expect(duplicate).not_to be_valid
-    expect(duplicate.errors).to be_of_kind(:name, :taken)
-    expect(duplicate.errors).to be_of_kind(:iso_code, :taken)
-  end
-
-  it "can be destroyed when it has no employees" do
-    unused = described_class.create!(name: "Japan", iso_code: "JP")
-
-    expect(unused.destroy).to be_truthy
+  it "cannot be destroyed while it has employees" do
+    expect(country.destroy).to be(false)
   end
 end

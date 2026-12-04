@@ -3,6 +3,8 @@
 CI.run do
   step "Setup", "bin/setup --skip-server"
 
+  step "Style: Ruby", "bundle exec rubocop"
+
   step "Tests: RSpec", "env ENFORCE_COVERAGE=1 bundle exec rspec"
   step "Tests: Seeds", "env RAILS_ENV=test bin/rails db:seed:replant"
 

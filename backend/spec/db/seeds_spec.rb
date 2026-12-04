@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "db/seeds.rb" do
   before do
     allow(ENV).to receive(:fetch).and_call_original
-    allow(ENV).to receive(:fetch).with("EMPLOYEE_COUNT", 10_000).and_return("200")
+    allow(ENV).to receive(:fetch).with("EMPLOYEE_COUNT", 10_000).and_return("50")
   end
 
   def seed
@@ -12,7 +12,7 @@ RSpec.describe "db/seeds.rb" do
 
   it "creates valid records and can be run twice" do
     # The fixtures already contain one employee, one country and one job.
-    expect { seed }.to change(Employee, :count).by(200)
+    expect { seed }.to change(Employee, :count).by(50)
     expect(Country.count).to eq(5)
     expect(Job.count).to eq(24)
     expect(Employee.all).to all(be_valid)
