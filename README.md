@@ -25,7 +25,8 @@ the frontend with `API_URL=http://localhost:3000 npm run dev`.
 
 ## API
 
-See [docs/API.md](docs/API.md).
+See [docs/API.md](docs/API.md). Design notes, trade-offs and performance are in
+[docs/APPROACH.md](docs/APPROACH.md).
 
 ## Test API
 
