@@ -3,6 +3,10 @@
 - `backend/` - Rails 8.1 API (Ruby 3.4.7, SQLite)
 - `frontend/` - React app built with Vite
 
+## Demo
+
+[Watch the demo video](docs/demo.mp4) (80 seconds, no audio).
+
 ## Setup
 
 ```sh
