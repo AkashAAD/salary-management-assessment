@@ -29,4 +29,4 @@ Vite proxies `/api` requests to the Rails server.
 { "status": "ok", "message": "Hello from Rails API" }
 ```
 
-Run the backend tests with `cd backend && bin/rails test`.
+Run the backend tests with `cd backend && bundle exec rspec`.

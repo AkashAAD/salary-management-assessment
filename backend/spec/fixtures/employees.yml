@@ -1,0 +1,9 @@
+asha:
+  full_name: Asha Rao
+  email: asha@example.com
+  country: india
+  job: engineer
+  salary_amount: 150000
+  currency_code: INR
+  pay_frequency: monthly
+  status: active
