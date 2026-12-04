@@ -78,6 +78,7 @@ GEM
     base64 (0.3.0)
     bigdecimal (4.1.3)
     builder (3.3.0)
+    coderay (1.1.3)
     concurrent-ruby (1.3.8)
     connection_pool (3.0.3)
     crass (1.0.9)
@@ -111,6 +112,7 @@ GEM
       net-pop
       net-smtp
     marcel (1.2.1)
+    method_source (1.1.0)
     mini_mime (1.1.5)
     minitest (6.1.0)
       drb (~> 2.0)
@@ -152,6 +154,10 @@ GEM
     prism (2.1.0-x86_64-darwin)
     prism (2.1.0-x86_64-linux-gnu)
     prism (2.1.0-x86_64-linux-musl)
+    pry (0.16.1)
+      coderay (~> 1.1)
+      method_source (~> 1.0)
+      reline (>= 0.6.0)
     puma (8.1.4)
       nio4r (~> 2.0)
     racc (1.8.1)
@@ -258,6 +264,7 @@ PLATFORMS
 
 DEPENDENCIES
   debug
+  pry
   puma (>= 5.0)
   rails (~> 8.1.4)
   rspec-rails (~> 8.1)

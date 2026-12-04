@@ -18,4 +18,5 @@ group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
 
   gem "rspec-rails", "~> 8.1"
+  gem "pry"
 end

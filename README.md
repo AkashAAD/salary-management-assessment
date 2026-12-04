@@ -7,6 +7,7 @@
 
 ```sh
 cd backend && bundle install && bin/rails db:prepare
+bin/rails db:seed   # 5 countries, 24 jobs, 10,000 employees (override with EMPLOYEE_COUNT)
 cd ../frontend && npm install
 ```
 
