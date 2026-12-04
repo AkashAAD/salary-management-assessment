@@ -7,3 +7,4 @@
 /storage/*
 !/storage/.keep
 /config/*.key
+/coverage/

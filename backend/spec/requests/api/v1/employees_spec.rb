@@ -116,4 +116,63 @@ RSpec.describe "Employees API", type: :request do
       expect(response).to have_http_status(:no_content)
     end
   end
+
+  describe "pagination limits" do
+    it "uses defaults for missing or nonsense values" do
+      get "/api/v1/employees", params: { page: "abc", per_page: "-5" }
+
+      expect(response.parsed_body["meta"]).to include("page" => 1, "per_page" => 25)
+    end
+
+    it "caps per_page at 100" do
+      get "/api/v1/employees", params: { per_page: 1_000 }
+
+      expect(response.parsed_body["meta"]).to include("per_page" => 100)
+    end
+
+    it "returns an empty page past the end" do
+      get "/api/v1/employees", params: { page: 99 }
+
+      expect(response.parsed_body["data"]).to eq([])
+    end
+  end
+
+  describe "error handling" do
+    it "returns 422 for a duplicate email" do
+      post "/api/v1/employees", params: { employee: attributes.merge(email: employee.email.upcase) }, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["errors"]).to eq("email" => [ "has already been taken" ])
+    end
+
+    it "returns 422 for a country and job that do not exist" do
+      post "/api/v1/employees", params: { employee: attributes.merge(country_id: 0, job_id: 0) }, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["errors"].keys).to contain_exactly("country", "job")
+    end
+
+    it "returns 409 when the database rejects a concurrent duplicate" do
+      allow_any_instance_of(Employee).to receive(:save).and_raise(ActiveRecord::RecordNotUnique)
+
+      post "/api/v1/employees", params: { employee: attributes }, as: :json
+
+      expect(response).to have_http_status(:conflict)
+      expect(response.parsed_body).to eq("error" => "Record already exists")
+    end
+
+    it "ignores attributes that are not permitted" do
+      post "/api/v1/employees", params: { employee: attributes.merge(id: 999_999) }, as: :json
+
+      expect(response.parsed_body.dig("data", "id")).not_to eq(999_999)
+    end
+
+    it "returns 404 when updating or deleting a missing employee" do
+      patch "/api/v1/employees/0", params: { employee: { full_name: "X" } }, as: :json
+      expect(response).to have_http_status(:not_found)
+
+      delete "/api/v1/employees/0"
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end
