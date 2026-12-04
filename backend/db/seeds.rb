@@ -25,8 +25,6 @@ job_titles = {
 # Annual base salary in USD for each level.
 level_salaries = { "Junior" => 60_000, "Mid" => 85_000, "Senior" => 120_000, "Lead" => 150_000 }
 
-periods_per_year = { "weekly" => 52, "biweekly" => 26, "monthly" => 12, "annual" => 1 }
-
 first_names = %w[Aarav Priya Rohan Ananya James Olivia Noah Emma Liam Sophia Lukas Mia]
 last_names = %w[Sharma Patel Iyer Smith Johnson Brown Taylor Wilson Muller Schmidt Martin Roy]
 
@@ -47,7 +45,7 @@ ActiveRecord::Base.transaction do
     last_name = last_names.sample(random: random)
     country, data = countries.sample(random: random)
     job = jobs.sample(random: random)
-    pay_frequency = periods_per_year.keys.sample(random: random)
+    pay_frequency = Employee::PERIODS_PER_YEAR.keys.sample(random: random)
     annual_salary = level_salaries.fetch(job.level) * data[:rate] * random.rand(0.9..1.1)
     status_roll = random.rand(100)
 
@@ -57,7 +55,7 @@ ActiveRecord::Base.transaction do
       country_id: country.id,
       job_id: job.id,
       # salary_amount is the amount paid per pay period.
-      salary_amount: (annual_salary / periods_per_year.fetch(pay_frequency)).round(2),
+      salary_amount: (annual_salary / Employee::PERIODS_PER_YEAR.fetch(pay_frequency)).round(2),
       currency_code: data[:currency_code],
       pay_frequency: pay_frequency,
       status: case status_roll

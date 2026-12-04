@@ -22,6 +22,10 @@ cd frontend && npm run dev        # http://localhost:5173
 
 Vite proxies `/api` requests to the Rails server.
 
+## API
+
+See [docs/API.md](docs/API.md).
+
 ## Test API
 
 `GET /api/v1/test`
